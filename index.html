@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Контур Жизни</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/locales/ru.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Шапка -->
+        <div class="header">
+            <div class="logo">КОНТУР ЖИЗНИ</div>
+            <div class="header-actions">
+                <button class="icon-btn" id="export-btn" title="Экспорт данных">
+                    <i class="fas fa-download"></i>
+                </button>
+                <button class="icon-btn" id="import-btn" title="Импорт данных">
+                    <i class="fas fa-upload"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Основной контент -->
+        <div class="main-content">
+            <div class="container">
+                <!-- ЭКРАН 1: СЕГОДНЯ -->
+                <div id="today-section" class="section active">
+                    <h1 class="section-title">Сегодня</h1>
+                    
+                    <div class="widget">
+                        <div class="widget-title">
+                            <i class="fas fa-tasks"></i>
+                            <span>Задачи на сегодня</span>
+                            <span style="margin-left: auto; font-size: 14px; color: var(--text-secondary);" id="today-date"></span>
+                        </div>
+                        <div id="today-tasks" class="sortable-list">
+                            <!-- Задачи будут загружены динамически -->
+                        </div>
+                    </div>
+                    
+                    <div class="widget">
+                        <div class="widget-title">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Прогресс дня</span>
+                        </div>
+                        <div id="day-progress-details"></div>
+                    </div>
+                </div>
+                
+                <!-- ЭКРАН 2: КАЛЕНДАРЬ -->
+                <div id="calendar-section" class="section">
+                    <h1 class="section-title">Календарь</h1>
+                    
+                    <div class="calendar-controls">
+                        <button class="calendar-btn active" data-view="day">
+                            <i class="fas fa-calendar-day"></i> День
+                        </button>
+                        <button class="calendar-btn" data-view="week">
+                            <i class="fas fa-calendar-week"></i> Неделя
+                        </button>
+                        <button class="calendar-btn" data-view="month">
+                            <i class="fas fa-calendar"></i> Месяц
+                        </button>
+                        <div class="calendar-nav">
+                            <button class="calendar-nav-btn" id="prev-btn">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button class="calendar-nav-btn" id="today-btn">
+                                Сегодня
+                            </button>
+                            <button class="calendar-nav-btn" id="next-btn">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="calendar-container">
+                        <div id="calendar"></div>
+                    </div>
+                    <div class="week-view-container" style="display: none;"></div>
+                </div>
+                
+                <!-- ЭКРАН 3: СФЕРЫ -->
+                <div id="spheres-section" class="section">
+                    <h1 class="section-title">Мои сферы</h1>
+                    
+                    <div class="spheres-grid" id="spheres-container"></div>
+                    
+                    <div id="sphere-subsection" style="display: none;"></div>
+                </div>
+                
+                <!-- ЭКРАН 4: СТАТИСТИКА -->
+                <div id="stats-section" class="section">
+                    <h1 class="section-title">Статистика</h1>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="total-tasks">0</div>
+                            <div class="stat-label">Всего задач</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="completed-tasks">0</div>
+                            <div class="stat-label">Выполнено</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="total-income">0</div>
+                            <div class="stat-label">Доходы</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="total-expenses">0</div>
+                            <div class="stat-label">Расходы</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="current-capital">0</div>
+                            <div class="stat-label">Капитал</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="balance">0</div>
+                            <div class="stat-label">Баланс</div>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="activity-chart"></canvas>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="expenses-chart"></canvas>
+                    </div>
+                    
+                    <div class="rating-section">
+                        <h3>Оцените приложение</h3>
+                        <div class="rating-stars">
+                            <i class="fas fa-star rating-star" data-rating="1"></i>
+                            <i class="fas fa-star rating-star" data-rating="2"></i>
+                            <i class="fas fa-star rating-star" data-rating="3"></i>
+                            <i class="fas fa-star rating-star" data-rating="4"></i>
+                            <i class="fas fa-star rating-star" data-rating="5"></i>
+                        </div>
+                        <div id="rating-text" style="text-align: center; margin-top: 10px; color: var(--text-secondary); font-size: 14px;">
+                            Нажмите на звезду для оценки
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 20px; display: flex; gap: 10px;">
+                        <button class="btn btn-primary" onclick="exportData()" style="flex: 1;">
+                            <i class="fas fa-download"></i> Экспорт данных
+                        </button>
+                        <button class="btn" onclick="importData()" style="flex: 1; background: var(--gray-light);">
+                            <i class="fas fa-upload"></i> Импорт данных
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- ЭКРАН 5: ДЕРЕВО РАЗВИТИЯ -->
+                <div id="tree-section" class="section">
+                    <h1 class="section-title">Дерево развития</h1>
+                    
+                    <div class="tree-container">
+                        <div class="tree-header">
+                            <div class="tree-level">
+                                <span>Уровень</span>
+                                <div class="level-value" id="current-level">1</div>
+                            </div>
+                            <button class="btn" onclick="openRatingModal()" style="background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); color: white;">
+                                <i class="fas fa-trophy"></i> Рейтинг
+                            </button>
+                        </div>
+                        
+                        <div class="svg-tree-container" id="tree-svg-container">
+                            <!-- SVG дерево будет генерироваться динамически -->
+                        </div>
+                        
+                        <div class="quests-container">
+                            <h3>Задания для разблокировки</h3>
+                            <div id="current-quests"></div>
+                        </div>
+                        
+                        <div class="habits-tracker">
+                            <h3>Трекер привычек</h3>
+                            <div id="habits-container"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ФИКСИРОВАННАЯ НИЖНЯЯ НАВИГАЦИЯ -->
+        <div class="bottom-nav">
+            <button class="nav-item active" data-section="today">
+                <i class="fas fa-home"></i>
+                <span>Сегодня</span>
+            </button>
+            <button class="nav-item" data-section="calendar">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Календарь</span>
+            </button>
+            <button class="nav-item" data-section="spheres">
+                <i class="fas fa-th-large"></i>
+                <span>Сферы</span>
+            </button>
+            <button class="nav-item" data-section="tree">
+                <i class="fas fa-tree"></i>
+                <span>Дерево</span>
+            </button>
+            <button class="nav-item" data-section="stats">
+                <i class="fas fa-chart-bar"></i>
+                <span>Статы</span>
+            </button>
+        </div>
+        
+        <!-- Кнопка добавления -->
+        <button class="add-button" id="add-button">
+            <i class="fas fa-plus"></i>
+        </button>
+    </div>
+    
+    <!-- МОДАЛЬНЫЕ ОКНА -->
+    <div id="task-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('task-modal')">&times;</button>
+            <h2 class="modal-title" id="task-modal-title">Новая задача</h2>
+            <input type="hidden" id="task-id" value="">
+            
+            <div class="form-group">
+                <label class="form-label">Название задачи</label>
+                <input type="text" id="task-title" class="form-control" placeholder="Что нужно сделать?">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Сфера</label>
+                <select id="task-sphere" class="form-control form-select">
+                    <option value="finance">💰 Финансы</option>
+                    <option value="health">🏃 Здоровье</option>
+                    <option value="study">📚 Учеба</option>
+                    <option value="career">💼 Карьера</option>
+                    <option value="relationships">❤️ Отношения</option>
+                    <option value="creativity">🎨 Творчество</option>
+                    <option value="travel">✈️ Путешествия</option>
+                    <option value="rest">🎮 Отдых</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Дата</label>
+                <input type="date" id="task-date" class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Время</label>
+                <input type="time" id="task-time" class="form-control" value="09:00">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Длительность (часы)</label>
+                <input type="number" id="task-duration" class="form-control" value="1" min="0.5" max="24" step="0.5">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Приоритет</label>
+                <select id="task-priority" class="form-control form-select">
+                    <option value="low">Низкий</option>
+                    <option value="medium" selected>Средний</option>
+                    <option value="high">Высокий</option>
+                </select>
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-primary" style="flex: 1;" onclick="saveTask()">
+                    <i class="fas fa-save"></i> Сохранить
+                </button>
+                <button class="btn" style="flex: 1; background: var(--danger); color: white;" 
+                        id="delete-task-btn" onclick="deleteCurrentTask()" style="display: none;">
+                    <i class="fas fa-trash"></i> Удалить
+                </button>
+                <button class="btn" style="flex: 1; background: var(--gray-light);" onclick="closeModal('task-modal')">
+                    Отмена
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="finance-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('finance-modal')">&times;</button>
+            <h2 class="modal-title" id="finance-modal-title">Финансы</h2>
+            <div id="finance-modal-content"></div>
+        </div>
+    </div>
+    
+    <div id="record-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('record-modal')">&times;</button>
+            <h2 class="modal-title" id="record-modal-title">Запись</h2>
+            <div id="record-modal-content"></div>
+        </div>
+    </div>
+    
+    <!-- НОВОЕ: Модалка для календарного события с расчетом оплаты -->
+    <div id="calendar-event-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('calendar-event-modal')">&times;</button>
+            <h2 class="modal-title" id="calendar-event-modal-title">Новое событие</h2>
+            
+            <div class="form-group">
+                <label class="form-label">Название события</label>
+                <input type="text" id="event-title" class="form-control" placeholder="Название события">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Дата</label>
+                <input type="date" id="event-date" class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Время начала</label>
+                <input type="time" id="event-start-time" class="form-control" value="09:00">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Время окончания</label>
+                <input type="time" id="event-end-time" class="form-control" value="17:00">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Почасовая ставка (₽/час, опционально)</label>
+                <input type="number" id="event-hourly-rate" class="form-control" placeholder="250" min="0">
+            </div>
+            
+            <div id="earnings-calculations" style="display: none; margin: 20px 0; padding: 15px; background: var(--success-light); border-radius: 12px;">
+                <h4>Расчет оплаты:</h4>
+                <div id="earnings-details"></div>
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-primary" style="flex: 1;" onclick="saveCalendarEvent()">
+                    <i class="fas fa-save"></i> Сохранить
+                </button>
+                <button class="btn" style="flex: 1; background: var(--gray-light);" onclick="closeModal('calendar-event-modal')">
+                    Отмена
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- НОВОЕ: Модалка для подписки -->
+    <div id="subscription-modal" class="modal">
+        <div class="modal-content">
+            <div style="text-align: center; padding: 30px 20px;">
+                <i class="fas fa-crown" style="font-size: 60px; color: gold; margin-bottom: 20px;"></i>
+                <h2 class="modal-title">Достигнут лимит!</h2>
+                <p style="margin: 20px 0; color: var(--text-secondary); line-height: 1.5;">
+                    Вы создали 20 задач! Для продолжения работы и получения всех возможностей приложения подпишитесь на наш Telegram-канал.
+                </p>
+                <a href="https://t.me/lifecontour_channel" target="_blank" class="btn btn-primary" style="margin: 20px 0; padding: 15px 30px;">
+                    <i class="fab fa-telegram"></i> Перейти в Telegram
+                </a>
+                <p style="font-size: 12px; color: var(--text-muted); margin-top: 15px;">
+                    После подписки все ограничения будут сняты
+                </p>
+                <button class="btn" style="margin-top: 20px; background: var(--gray-light); width: 100%;" onclick="closeModal('subscription-modal')">
+                    Позже
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- НОВОЕ: Модалка для рейтинга -->
+    <div id="rating-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('rating-modal')">&times;</button>
+            <h2 class="modal-title">Рейтинг пользователей</h2>
+            <div style="text-align: center; padding: 30px 20px;">
+                <div style="font-size: 48px; color: gold; margin-bottom: 20px;">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div style="font-size: 32px; font-weight: 700; margin-bottom: 10px;" id="user-rank">45 из 100</div>
+                <div style="color: var(--text-secondary); margin-bottom: 30px;">Ваше место в рейтинге</div>
+                <div style="background: var(--gray-lighter); padding: 20px; border-radius: 12px; text-align: left;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                        <span>Алексей М.</span>
+                        <span style="font-weight: 600;">Уровень 15</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                        <span>Марина С.</span>
+                        <span style="font-weight: 600;">Уровень 12</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 15px; background: var(--primary-light); color: white; padding: 10px; border-radius: 8px;">
+                        <span>Вы</span>
+                        <span style="font-weight: 600;">Уровень <span id="current-level-modal">1</span></span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Дмитрий К.</span>
+                        <span style="font-weight: 600;">Уровень 8</span>
+                    </div>
+                </div>
+                <p style="margin-top: 20px; font-size: 12px; color: var(--text-muted);">
+                    Рейтинг обновляется ежедневно
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- НОВОЕ: Модалка для инвестиций -->
+    <div id="investment-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('investment-modal')">&times;</button>
+            <h2 class="modal-title" id="investment-modal-title">Новая инвестиция</h2>
+            
+            <div class="form-group">
+                <label class="form-label">Название инвестиции</label>
+                <input type="text" id="investment-name" class="form-control" placeholder="Например: Накопительный счет">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Сумма (₽)</label>
+                <input type="number" id="investment-amount" class="form-control" placeholder="10000" min="0" step="1000">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Ожидаемая доходность (% в год)</label>
+                <input type="number" id="investment-return" class="form-control" placeholder="7" min="0" max="100" step="0.1">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Дата начала</label>
+                <input type="date" id="investment-date" class="form-control">
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-primary" style="flex: 1;" onclick="saveInvestment()">
+                    <i class="fas fa-save"></i> Сохранить
+                </button>
+                <button class="btn" style="flex: 1; background: var(--gray-light);" onclick="closeModal('investment-modal')">
+                    Отмена
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- НОВОЕ: Модалка для копилки -->
+    <div id="savings-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('savings-modal')">&times;</button>
+            <h2 class="modal-title" id="savings-modal-title">Копилка</h2>
+            
+            <div style="text-align: center; margin-bottom: 30px;">
+                <div style="font-size: 14px; color: var(--text-secondary);">Текущая сумма</div>
+                <div style="font-size: 48px; font-weight: 700; color: var(--success);" id="savings-current">0 ₽</div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Цель (₽, опционально)</label>
+                <input type="number" id="savings-goal" class="form-control" placeholder="50000" min="0" step="1000">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Добавить/снять сумму (₽)</label>
+                <input type="number" id="savings-change" class="form-control" placeholder="1000" step="100">
+            </div>
+            
+            <div id="savings-progress" style="margin: 20px 0;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                    <span>Прогресс цели</span>
+                    <span id="savings-progress-text">0%</span>
+                </div>
+                <div style="height: 8px; background: var(--gray-light); border-radius: 4px; overflow: hidden;">
+                    <div id="savings-progress-bar" style="height: 100%; background: var(--success); width: 0%;"></div>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-success" style="flex: 1;" onclick="updateSavings('add')">
+                    <i class="fas fa-plus"></i> Добавить
+                </button>
+                <button class="btn" style="flex: 1; background: var(--danger); color: white;" onclick="updateSavings('withdraw')">
+                    <i class="fas fa-minus"></i> Снять
+                </button>
+                <button class="btn" style="flex: 1; background: var(--gray-light);" onclick="closeModal('savings-modal')">
+                    Отмена
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Уведомления -->
+    <div id="notification-container"></div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/interactjs@1.10.11/dist/interact.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
